@@ -1,7 +1,9 @@
 services:
   - type: web
-    name: class-score-app
-    env: node
+    name: nature-score-5groups
+    repo: https://github.com/xianshi1110-rgb/class-ending
+    branch: codex/nature-score-5groups
+    runtime: node
     plan: free
     buildCommand: npm install
     startCommand: npm start

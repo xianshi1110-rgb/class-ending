@@ -1,53 +1,21 @@
-# 课堂汇报匿名评分系统
+# 自然观汇报评分（5组独立版）
 
-这是一个用于课堂汇报打分的小程序：
-
-- 学生端匿名提交 `0-10` 整数分。
-- 教师端实时查看各小组平均分。
-- 支持第 `1-8` 小组。
-- 教师端右下角显示当前小组最终平均分。
-
-## 为什么不能只用 GitHub Pages
-
-GitHub Pages 适合静态网页托管，不能运行本项目需要的 Node.js 后端。  
-本系统需要接收学生提交、集中保存评分、实时推送给教师端，因此需要部署到能运行 Node.js 的平台。
-
-推荐方式：
-
-```text
-GitHub 仓库 + Render Web Service
-```
-
-GitHub 负责存代码，Render 负责运行服务。
+学生端和教师端均使用五项评分标准，每项2分，总分10分。保留匿名评分、重复提交更新、教师实时均分和清空功能。
 
 ## 本地运行
 
-```powershell
-npm start
-```
+在本目录执行 npm start，访问 http://localhost:3000/ 和 http://localhost:3000/teacher。
 
-打开：
+## 创建新的公网地址
 
-```text
-http://localhost:3000/
-http://localhost:3000/teacher
-```
+将本目录单独上传到新的 GitHub 仓库，在 Render 创建新的 Web Service 并连接新仓库。不要替换旧服务，也不要修改旧服务的仓库、分支或启动命令。
 
-## 部署到 Render
+- 名称建议：nature-score-5groups（实际域名以 Render 创建结果为准）
+- Build Command：npm install
+- Start Command：npm start
+- Instance Type：Free
+- TEACHER_PIN：自行设置教师清空评分使用的 PIN
 
-1. 把本文件夹上传到 GitHub 仓库。
-2. 打开 Render，新建 Web Service。
-3. 连接这个 GitHub 仓库。
-4. Render 通常会读取 `render.yaml`；也可以手动填写：
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-5. 设置环境变量：
-   - `TEACHER_PIN`: 教师清空评分时使用的 PIN
-6. 部署完成后：
-   - 学生端：`https://你的服务地址/`
-   - 教师端：`https://你的服务地址/teacher`
+学生端为新服务根网址，教师端为新服务网址加 /teacher。
 
-## 数据提醒
-
-当前评分数据默认写入服务端的 `scores.json`。  
-如果部署平台的免费实例重启后不保留本地文件，课堂正式使用前请确认数据持久化方案。
+新版本没有复制旧评分、学生名单或游戏数据。默认将评分保存到本服务的 scores.json；Render 免费实例重启或重新部署后数据可能丢失。需要长期保存时配置持久化存储并设置 SCORE_DATA_FILE。

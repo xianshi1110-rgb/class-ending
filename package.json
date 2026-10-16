@@ -1,12 +1,10 @@
 {
-  "name": "class-score-app",
+  "name": "nature-score-5groups",
   "version": "1.0.0",
   "private": true,
-  "description": "课堂汇报匿名评分与教师实时看板",
-  "main": "server.js",
+  "description": "自然观课堂汇报匿名评分：5组，五项标准各2分",
   "scripts": {
-    "start": "node server.js",
-    "start:picture-game": "node picture-game-server.js"
+    "start": "node server.js"
   },
   "engines": {
     "node": ">=18"

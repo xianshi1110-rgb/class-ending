@@ -10,7 +10,7 @@
   <main class="app">
     <header class="topbar">
       <div>
-        <h1>课堂汇报匿名评分</h1>
+        <h1>自然观汇报匿名评分 · 5组</h1>
         <p class="subtitle">请选择汇报小组，并提交 0-10 的整数分。每台设备对同一小组再次提交会更新自己的评分。</p>
       </div>
       <span class="status"><span class="dot"></span>匿名提交</span>
@@ -33,9 +33,6 @@
                 <option value="第 3 小组">第 3 小组</option>
                 <option value="第 4 小组">第 4 小组</option>
                 <option value="第 5 小组">第 5 小组</option>
-                <option value="第 6 小组">第 6 小组</option>
-                <option value="第 7 小组">第 7 小组</option>
-                <option value="第 8 小组">第 8 小组</option>
               </select>
             </label>
             <label>
@@ -68,10 +65,11 @@
           评分标准（总分10分）
         </h2>
         <div class="rubric-list">
-          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4V5Zm16 0h-5a4.8 4.8 0 0 0-2 .4A5 5 0 0 1 16 8v8h4V5Z"/></svg><div><h3>内容准确性（4分）</h3><p>理论与方法讲解准确深入，无明显错误</p></div></article>
-          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18v11H8l-5 3V5Zm4 4v4h2V9H7Zm4 0v4h2V9h-2Zm4 0v4h2V9h-2Z"/></svg><div><h3>表达清晰度（3分）</h3><p>逻辑清晰，语言流畅，PPT制作精良美观</p></div></article>
-          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4ZM3 20a7 7 0 0 1 13.3-3H21V4h2v15h-7.7A6.9 6.9 0 0 0 10 17a6.9 6.9 0 0 0-5.8 3H3Z"/></svg><div><h3>团队协作（2分）</h3><p>分工明确，配合默契，全员参与</p></div></article>
-          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v12H9l-5 4V4Zm6 3-.3 2H7v2h2.4L9 14h2l.4-3h2.2l-.4 3h2l.4-3H18V9h-2.1l.3-2h-2l-.3 2h-2.2l.3-2h-2Z"/></svg><div><h3>互动与应答（1分）</h3><p>积极准确回应老师和同学的提问</p></div></article>
+          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4V5Z"/></svg><div><h3>评分标准一（2分）</h3><p>包括两种自然观，分析有理有据、论据能够支撑所提出的观点</p></div></article>
+          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4V5Z"/></svg><div><h3>评分标准二（2分）</h3><p>分析有深度</p></div></article>
+          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4V5Z"/></svg><div><h3>评分标准三（2分）</h3><p>不仅是介绍，还包括了自己的看法与理解</p></div></article>
+          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4V5Z"/></svg><div><h3>评分标准四（2分）</h3><p>汇报重点突出、逻辑性强</p></div></article>
+          <article class="rubric-item"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4V5Z"/></svg><div><h3>评分标准五（2分）</h3><p>小组配合好，报告未超时，格式与参考文献规范</p></div></article>
         </div>
       </aside>
     </div>
@@ -85,7 +83,7 @@
     const scoreRange = document.querySelector("#scoreRange");
     const scoreNumber = document.querySelector("#scoreNumber");
     const toast = document.querySelector("#toast");
-    const voterKey = "classScoreAnonymousVoterId";
+    const voterKey = "natureScore5AnonymousVoterId";
 
     if (!localStorage.getItem(voterKey)) {
       localStorage.setItem(voterKey, crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
