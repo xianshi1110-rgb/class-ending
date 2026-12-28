@@ -295,7 +295,7 @@ input[type="range"] {
   place-items: center;
   margin: 12px auto 18px;
   border-radius: 50%;
-  background: conic-gradient(var(--green) calc(var(--score, 0) * 10%), #e8eef5 0);
+  background: conic-gradient(var(--green) calc(var(--score, 0) * 5%), #e8eef5 0);
   position: relative;
 }
 
@@ -474,3 +474,9 @@ input[type="range"] {
     padding: 18px;
   }
 }
+
+.rule,.part{display:flex;align-items:center;justify-content:space-between;gap:14px;line-height:1.55;padding:9px 0;border-bottom:1px solid #dce5ed}
+.rule b{white-space:nowrap;color:#166652}.rubric-list{gap:0}.rubric-list h3{margin:18px 0 4px;color:#175697}
+.part input{width:100px}#sum{display:block;font-size:23px;margin-top:22px;color:#166652}.final-card{margin-top:20px}.records{font-size:14px}
+@media(min-width:1000px){.group-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.records td,.records th{padding:7px 3px;font-size:12px}}

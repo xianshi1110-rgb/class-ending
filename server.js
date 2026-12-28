@@ -35,14 +35,14 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await readJson(req);
       const group = String(body.group || "");
-      const score = (typeof body.score === "number" ? body.score : NaN);
+      const {research,ai}=body; const score=research+ai;
       const voterId = String(body.voterId || "");
 
       if (!GROUPS.includes(group)) {
         return sendJson(res, { error: "请选择 1-5 小组。" }, 400);
       }
 
-      if (!Number.isInteger(score) || score < 0 || score > 10) {
+      if (![research,ai].every(n=>Number.isInteger(n)&&n>=0&&n<=10)) {
         return sendJson(res, { error: "评分必须是 0-10 的整数。" }, 400);
       }
 
@@ -54,7 +54,7 @@ const server = http.createServer(async (req, res) => {
       const existing = votes.find((vote) => vote.group === group && vote.voterHash === voterHash);
       const nextVote = {
         group,
-        score,
+        score,research,ai,
         voterHash,
         time: new Date().toISOString()
       };
@@ -117,7 +117,7 @@ function buildStats() {
     const scores = groupVotes.map((vote) => vote.score);
     const count = scores.length;
     const total = scores.reduce((sum, score) => sum + score, 0);
-    const distribution = Array.from({ length: 11 }, (_, score) => ({
+    const distribution = Array.from({ length: 21 }, (_, score) => ({
       score,
       count: scores.filter((item) => item === score).length
     }));
@@ -126,6 +126,7 @@ function buildStats() {
       name,
       count,
       average: count ? Number((total / count).toFixed(2)) : 0,
+      research:groupVotes.reduce((s,v)=>s+v.research,0)/(count||1), ai:groupVotes.reduce((s,v)=>s+v.ai,0)/(count||1),
       high: count ? Math.max(...scores) : 0,
       low: count ? Math.min(...scores) : 0,
       distribution,
@@ -135,7 +136,7 @@ function buildStats() {
         .slice(0, 8)
         .map((vote, index) => ({
           label: `匿名 ${groupVotes.length - index}`,
-          score: vote.score,
+          score: vote.score,research:vote.research,ai:vote.ai,
           time: new Date(vote.time).toLocaleString("zh-CN", { hour12: false })
         }))
     };
