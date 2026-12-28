@@ -4,12 +4,11 @@ const path = require("path");
 const crypto = require("crypto");
 
 const PORT = Number(process.env.PORT || 3000);
-const TEACHER_PIN = process.env.TEACHER_PIN || "";
+const verifier=process.env.LOGIN_VERIFIER;
 
 const PUBLIC_DIR=path.join(__dirname,'public')
 const file=path.join(__dirname,'state.json')
-const key=process.env.CLASS_KEY
-if(!key||!TEACHER_PIN)throw Error('Missing credentials')
+if(!verifier)throw Error('Missing credentials')
 let {roster:PEER_ROSTER,submissions:peerEvalSubmissions,version}=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{roster:[],submissions:[],version:crypto.randomUUID()}
 function save(roster,submissions,v){
  fs.writeFileSync(file+'.tmp',JSON.stringify({roster,submissions,version:v}))
@@ -22,10 +21,11 @@ try{
  const route=url.pathname
  if(route==='/'||route==='/peer-eval')return serveFile(res,path.join(PUBLIC_DIR,'peer-eval.html'))
  if(['/api/peer-eval/roster','/api/peer-eval/submit'].includes(route)){
- if(req.headers['x-class']!==key)return sendJson(res,{error:'请使用教师分享的完整链接进入。'},403)
+ if(hashVoter('access:'+String(req.headers['x-class']))!==process.env.CLASS_VERIFIER)return sendJson(res,{error:'请使用教师分享的完整链接进入。'},403)
  }else{
- if(req.headers.authorization!=='Basic '+Buffer.from('teacher:'+TEACHER_PIN).toString('base64')){
+ const login=Buffer.from((req.headers.authorization||'').slice(6),'base64').toString(); if(hashVoter('login:'+login)!==verifier){
  res.setHeader('WWW-Authenticate','Basic realm="Teacher"');return sendJson(res,{error:'请使用教师账号登录'},401)}
+ req.shareKey=hashVoter('share:'+login)
  if(req.method==='POST'&&req.headers['x-manage']!=='1')return sendJson(res,{},403)
  }
  if(route==='/peer-eval-teacher')return serveFile(res,path.join(PUBLIC_DIR,'peer-eval-teacher.html'))
@@ -88,7 +88,7 @@ try{
   }
 
   if (req.method === "GET" && url.pathname === "/api/peer-eval/stats") {
-    return sendJson(res, {...buildPeerEvalStats(),key,version});
+    return sendJson(res, {...buildPeerEvalStats(),key:req.shareKey,version});
   }
 
   if (req.method === "GET" && url.pathname === "/api/peer-eval/csv") {
