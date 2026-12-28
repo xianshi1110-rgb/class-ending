@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>互评汇总与导出</title>
+  <style>
+    :root {
+      --ink: #1d2738;
+      --muted: #667085;
+      --line: #d9e1ec;
+      --blue: #126ee8;
+      --green: #16845b;
+      --red: #d14343;
+      --bg: #eef4fb;
+      --shadow: 0 18px 45px rgba(28, 48, 78, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+      background: linear-gradient(150deg, #f9fbff, var(--bg));
+    }
+    button { font: inherit; cursor: pointer; }
+    .app { width: min(1220px, calc(100% - 28px)); margin: 26px auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 42px); }
+    .topbar p { margin: 0; color: var(--muted); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 16px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 900;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn.danger { background: var(--red); }
+    .panel {
+      border: 1px solid #c6d4e5;
+      border-radius: 10px;
+      padding: 18px;
+      background: rgba(255,255,255,.94);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fbff;
+    }
+    .metric span, .metric strong { display: block; }
+    .metric span { color: var(--muted); }
+    .metric strong { margin-top: 6px; font-size: 30px; }
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .group-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+    .group-card h2 { margin: 0 0 10px; font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: #4d5868; background: #f5f8fc; font-size: 13px; }
+    .detail-wrap { overflow-x: auto; }
+    .empty { color: var(--muted); padding: 16px; text-align: center; }
+    @media (max-width: 860px) {
+      .topbar { display: block; }
+      .actions { justify-content: flex-start; margin-top: 12px; }
+      .summary, .group-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>互评汇总与导出</h1>
+        <p>查看各组成员贡献度平均分，并导出 CSV 明细。</p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/api/peer-eval/csv">导出 CSV</a>
+        <button class="btn" type="button" id="refreshBtn">刷新</button>
+        <button class="btn danger" type="button" id="resetBtn">清空互评</button>
+      </div>
+    </header>
+
+    <section class="panel" style="margin:18px 0;line-height:1.75">
+<h2>班级名单</h2>
+<p>第一列填组号，第二列填姓名，每人一行。上传 Excel（.xlsx 第一张表）或 CSV，也可以直接从 Excel 复制两列粘贴。组号留空则沿用上一行。</p>
+<input type="file" id="file" accept=".xlsx,.csv" style="max-width:100%">
+<textarea style="display:block;width:100%;margin:12px 0;padding:12px;font:inherit;border:1px solid #b5c6db;border-radius:8px" id="paste" rows="4" placeholder="组号&#9;姓名&#10;1&#9;同学甲&#10;1&#9;同学乙&#10;2&#9;同学丙"></textarea>
+<button class="btn" id="preview">预览分组</button> <button class="btn" id="publish" disabled style="background:#137658">发布名单</button>
+<pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status"></pre>
+<strong>学生专属链接 · 仅在班内分享</strong>
+<input id="share" readonly style="width:100%;padding:10px;margin:8px 0" onclick="this.select()">
+<button class="btn" id="copy">复制学生链接</button>
+<p>免费服务重启后名单和评分可能丢失。请保留名单原件，课后及时导出 CSV。</p>
+</section>
+<section class="summary" id="summary"></section>
+    <section class="group-grid" id="groupGrid"></section>
+
+    <section class="panel">
+      <h2>评分明细</h2>
+      <div class="detail-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>提交ID</th>
+              <th>匿名评分ID</th>
+              <th>组号</th>
+              <th>是否组长</th>
+              <th>提交时间</th>
+              <th>评分明细</th>
+            </tr>
+          </thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const summary = document.querySelector("#summary");
+    const groupGrid = document.querySelector("#groupGrid");
+    const detailBody = document.querySelector("#detailBody");
+    const refreshBtn = document.querySelector("#refreshBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+
+    refreshBtn.addEventListener("click", loadStats);
+    resetBtn.addEventListener("click", resetData);
+
+    const el=id=>document.getElementById(id);
+    let pending;
+    const invalidate=()=>{pending=null;el('publish').disabled=true;el('result').textContent=''};
+    el('file').onchange=()=>{invalidate();el('paste').value=''};
+    el('paste').oninput=()=>{invalidate();el('file').value=''};
+    el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('share').value);el('copy').textContent='已复制'}catch{el('share').select()}};
+    async function send(body){
+      const res=await fetch('/api/peer-eval/import',{method:'POST',headers:{'Content-Type':'application/json','X-Manage':'1'},body:JSON.stringify(body)});
+      const data=await res.json();if(!res.ok)throw Error(data.error);return data
+    }
+    el('preview').onclick=async()=>{
+      invalidate()
+      try{
+        const file=el('file').files[0];
+        let body={text:el('paste').value}
+        if(file){
+          if(file.size>4000000)throw Error('请选择不超过 4 MB 的文件')
+          if(/\.xlsx$/i.test(file.name))body={xlsx:await new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=no;reader.readAsDataURL(file)})}
+          else {const bytes=await file.arrayBuffer();try{body.text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{body.text=new TextDecoder('gb18030').decode(bytes)}}
+        }
+        const data=await send(body)
+        pending={...body,version:data.version,publish:true}
+        el('result').textContent='待发布 · '+data.roster.length+' 组 / '+data.roster.reduce((n,g)=>n+g.members.length,0)+' 人\n'+data.roster.map(g=>'第 '+g.group+' 组 · '+g.members.join('、')).join('\n')
+        el('publish').disabled=false
+      }catch(e){el('result').textContent=e.message}
+    }
+    el('publish').onclick=async()=>{
+      if(!pending||!confirm('确认用预览名单替换当前名单？学生页面将自动更新。'))return
+      try{await send(pending);invalidate();el('result').textContent='已发布，学生页面将在约 5 秒内更新。';await loadStats()}catch(e){el('result').textContent=e.message}
+    }
+    loadStats();
+    setInterval(loadStats,10000);
+
+
+    async function loadStats() {
+      const response = await fetch("/api/peer-eval/stats");
+      const data = await response.json();
+      render(data);
+    }
+
+    function render(data) {
+      el('share').value=location.origin+'/peer-eval#'+data.key;
+      const totalMembers = data.roster.reduce((sum, group) => sum + group.members.length, 0);
+      summary.innerHTML = `
+        <div class="metric"><span>提交人数</span><strong>${data.totalSubmissions}</strong></div>
+        <div class="metric"><span>小组数</span><strong>${data.groups.length}</strong></div>
+        <div class="metric"><span>成员数</span><strong>${totalMembers}</strong></div>
+      `;
+
+      groupGrid.innerHTML = data.groups.map((group) => `
+        <article class="group-card">
+          <h2>第 ${group.group} 组 · ${group.submissionCount} 人提交</h2>
+          <table>
+            <thead><tr><th>成员</th><th>平均分</th><th>评分数</th></tr></thead>
+            <tbody>
+              ${group.memberStats.map((member) => `
+                <tr>
+                  <td>${escapeHtml(member.name)}</td>
+                  <td><strong>${member.average.toFixed(2)}</strong></td>
+                  <td>${member.count}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </article>
+      `).join("");
+
+      detailBody.innerHTML = data.submissions.length
+        ? data.submissions.map((submission) => `
+          <tr>
+            <td>${submission.id}</td>
+            <td>${submission.voterHash}</td>
+            <td>第 ${submission.group} 组</td>
+            <td>${submission.isLeader ? "是" : "否"}</td>
+            <td>${new Date(submission.submittedAt).toLocaleString("zh-CN", { hour12: false })}</td>
+            <td>${submission.ratings.map((item) => `${escapeHtml(item.name)}：${item.score}`).join("；")}</td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="6" class="empty">暂无互评提交</td></tr>`;
+    }
+
+    async function resetData() {
+      if (!confirm("确定清空全部互评数据吗？")) return;
+      const pin="";
+      const response = await fetch("/api/peer-eval/reset", {
+        method: "POST",
+        headers: { "X-Manage":"1","Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      });
+      const result = await response.json();
+      if (result.error) alert(result.error);
+      await loadStats();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+  </script>
+</body>
+</html>
